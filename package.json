@@ -1,0 +1,19 @@
+{
+  "name": "righttree",
+  "version": "0.1.0",
+  "description": "Stop tests from running against a dev server in the wrong Git worktree.",
+  "type": "module",
+  "bin": { "righttree": "bin/righttree.js" },
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } },
+  "files": ["bin", "src", "examples", "README.ko.md", "CONTRIBUTING.md", "docs/demo.svg"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node examples/demo.js"
+  },
+  "keywords": ["git", "worktree", "localhost", "playwright", "dev-server", "cli"],
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "os": ["darwin", "linux"]
+}

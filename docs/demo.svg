@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 362" width="940" height="362" role="img" aria-labelledby="title desc">
+  <title id="title">RightTree picks the server running in fix/cart</title>
+  <desc id="desc">Two development servers return HTTP 200. The one in main is rejected. The one in fix/cart is selected.</desc>
+  <rect width="940" height="362" rx="18" fill="#101617"/>
+  <g font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace">
+    <path d="M44 32v25m0-6c0-9 16-5 16-15" fill="none" stroke="#8ef0b1" stroke-width="3"/>
+    <g fill="#101617" stroke="#8ef0b1" stroke-width="3">
+      <circle cx="44" cy="30" r="4"/><circle cx="44" cy="58" r="4"/><circle cx="60" cy="33" r="4"/>
+    </g>
+    <text fill="#f3f6f0" x="82" y="52" font-weight="bold" font-size="25">RightTree</text>
+    <text fill="#aab8b8" x="898" y="50" text-anchor="end" font-size="18">current worktree  <tspan fill="#8ef0b1">fix/cart</tspan></text>
+    <path d="M40 86h860M40 228h860" stroke="#324141"/>
+    <g fill="#91a6a7" font-size="15" letter-spacing="1.8">
+      <text x="42" y="122">PORT</text><text x="217" y="122">HEALTH</text>
+      <text x="450" y="122">BRANCH</text><text x="664" y="122">CHECK</text>
+    </g>
+    <g font-size="23" fill="#dfe9ea">
+      <text x="42" y="162">:52569</text><text x="217" y="162">200 ready</text>
+      <text x="450" y="162">main</text><text x="664" y="162" fill="#ff9f87">wrong worktree</text>
+      <text x="42" y="201">:52570</text><text x="217" y="201">200 ready</text>
+      <text x="450" y="201">fix/cart</text><text x="664" y="201" fill="#8ef0b1">same worktree</text>
+    </g>
+    <g font-size="24">
+      <text x="42" y="278" fill="#eaf3ef"><tspan fill="#8ef0b1">$ </tspan>righttree pick 52569 52570</text>
+      <text x="42" y="320" font-weight="700" fill="#8ef0b1">52570</text>
+    </g>
+  </g>
+</svg>
