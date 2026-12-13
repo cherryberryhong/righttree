@@ -1,28 +1,250 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 362" width="940" height="362" role="img" aria-labelledby="title desc">
-  <title id="title">RightTree picks the server running in fix/cart</title>
-  <desc id="desc">Two development servers return HTTP 200. The one in main is rejected. The one in fix/cart is selected.</desc>
-  <rect width="940" height="362" rx="18" fill="#101617"/>
-  <g font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace">
-    <path d="M44 32v25m0-6c0-9 16-5 16-15" fill="none" stroke="#8ef0b1" stroke-width="3"/>
-    <g fill="#101617" stroke="#8ef0b1" stroke-width="3">
-      <circle cx="44" cy="30" r="4"/><circle cx="44" cy="58" r="4"/><circle cx="60" cy="33" r="4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 348" width="1120" height="348" role="img" aria-labelledby="title desc">
+  <title id="title">RightTree</title>
+  <desc id="desc">A trail branches in a mountain forest. Running righttree pick 3000 3001 in fix/cart prints 3001. Port 3000 belongs to main.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="1120" height="348" rx="20"/></clipPath>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#10394a"/>
+      <stop offset=".39" stop-color="#3e8989"/>
+      <stop offset=".73" stop-color="#ffc582"/>
+      <stop offset="1" stop-color="#ff8868"/>
+    </linearGradient>
+    <radialGradient id="haze">
+      <stop stop-color="#ffb276" stop-opacity=".93"/>
+      <stop offset="1" stop-color="#ffc478" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff1b1"/>
+      <stop offset="1" stop-color="#ffac62"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#081c24"/>
+      <stop offset=".4" stop-color="#081c24"/>
+      <stop offset=".463" stop-color="#081c24" stop-opacity=".92"/>
+      <stop offset=".62" stop-color="#081c24" stop-opacity="0"/>
+    </linearGradient>
+    <path id="fir" d="M0-100 -3-83 -7-76 -4-77 -11-64 -6-65 -15-49 -8-51 -13-41 -20-32 -10-35 -15-24 -24-14 -11-17 -21-4 -4-7 -3 3H3L4-8 21-3 14-13 23-11 10-32 18-29 6-52 14-49 6-65 10-63 3-81 6-78Z"/>
+    <path id="trail" d="M740 362C740 330 765 332 765 298C765 246 954 292 954 222"/>
+    <path id="star" d="M0-5 1-1 4 0 1 1 0 5 -1 1 -4 0 -1-1Z"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0H1120V348H0Z"/>
+    <ellipse cx="830" cy="142" rx="237" ry="168" fill="url(#haze)"/>
+    <circle cx="830" cy="115" r="68" fill="url(#sun)"/>
+    <g fill="#fff0c1">
+      <use href="#star" x="707" y="42"/><use href="#star" x="991" y="34"/>
+      <use href="#star" x="1062" y="70"/><use href="#star" x="574" y="84"/>
+      <circle cx="652" cy="68" r="1.4"/><circle cx="923" cy="28" r="1.2"/>
+      <circle cx="746" cy="21" r="1.4"/><circle cx="963" cy="65" r="1.3"/>
+      <circle cx="603" cy="32" r="1.5"/><circle cx="1075" cy="23" r="1.1"/>
     </g>
-    <text fill="#f3f6f0" x="82" y="52" font-weight="bold" font-size="25">RightTree</text>
-    <text fill="#aab8b8" x="898" y="50" text-anchor="end" font-size="18">current worktree  <tspan fill="#8ef0b1">fix/cart</tspan></text>
-    <path d="M40 86h860M40 228h860" stroke="#324141"/>
-    <g fill="#91a6a7" font-size="15" letter-spacing="1.8">
-      <text x="42" y="122">PORT</text><text x="217" y="122">HEALTH</text>
-      <text x="450" y="122">BRANCH</text><text x="664" y="122">CHECK</text>
+    <g fill="#ffe1a0" opacity=".72">
+      <path d="M617 102 703 99 724 93 743 93 757 98 800 102Z"/>
+      <path d="M858 78 907 75 924 70 939 72 947 75 990 78Z"/>
+      <path d="M820 106 924 102 956 106ZM679 113 770 110 805 113Z"/>
     </g>
-    <g font-size="23" fill="#dfe9ea">
-      <text x="42" y="162">:52569</text><text x="217" y="162">200 ready</text>
-      <text x="450" y="162">main</text><text x="664" y="162" fill="#ff9f87">wrong worktree</text>
-      <text x="42" y="201">:52570</text><text x="217" y="201">200 ready</text>
-      <text x="450" y="201">fix/cart</text><text x="664" y="201" fill="#8ef0b1">same worktree</text>
+    <path fill="#c7875c" d="M487 202 655 137 677 146 721 117 780 160 822 135 843 144 877 123 900 139 979 102 1120 158V300H487Z"/>
+    <path fill="#ffcf85" d="M721 117 753 138 741 134 744 140 727 130 730 136ZM877 123 864 144 865 135 853 139Z"/>
+    <path fill="#477574" d="M450 205 628 155 673 161 702 146 736 161 750 159 769 168 804 150 843 166 872 154 915 118 926 121 964 89 1013 127 1064 137 1120 96V250H450Z"/>
+    <path fill="#ffc380" d="M964 89 951 111 933 122 943 120 916 141 920 132 881 156 915 118 926 121Z"/>
+    <path fill="#326368" d="M964 89 979 114 975 115 990 141 953 133 943 150 912 162 941 128 935 131Z"/>
+    <path fill="#205462" d="M380 163 558 136 573 111 589 116 633 74 659 103 671 106 702 143 719 149 755 178 781 185 805 183 840 193 920 169 1034 107 1058 113 1120 83V295H380Z"/>
+    <path fill="#92afa0" d="M633 74 643 104 638 102 655 134 652 120 669 136 677 138 703 160 687 139 716 154 702 143 671 106 659 103Z"/>
+    <path fill="#f7c485" d="M633 74 659 103 671 106 702 143 685 130 675 117 662 114 655 105 655 110Z"/>
+    <path fill="#163f4e" d="M520 167 573 111 589 116 633 74 608 122 612 117 601 143 622 136 616 149 636 141 655 152 684 152 743 186 772 197 872 211 890 248H520Z"/>
+    <path fill="#f7b375" d="M711 199H962L840 288 744 278Z"/>
+    <path fill="#ffe5a1" d="M762 202H879L823 205 861 208 787 209 848 213 819 215 854 217 792 219 841 221 814 224 838 228 780 228Z"/>
+    <g fill="#14434a">
+      <path d="M510 176 637 183 710 202 799 225 V366 H510Z"/>
+      <use href="#fir" transform="translate(510 176) scale(0.23)"/>
+      <use href="#fir" transform="translate(520 177) scale(0.33)"/>
+      <use href="#fir" transform="translate(531 177) scale(0.50)"/>
+      <use href="#fir" transform="translate(540 178) scale(0.24)"/>
+      <use href="#fir" transform="translate(548 178) scale(0.28)"/>
+      <use href="#fir" transform="translate(557 179) scale(0.35)"/>
+      <use href="#fir" transform="translate(567 179) scale(0.34)"/>
+      <use href="#fir" transform="translate(575 180) scale(0.31)"/>
+      <use href="#fir" transform="translate(586 180) scale(0.34)"/>
+      <use href="#fir" transform="translate(598 181) scale(0.24)"/>
+      <use href="#fir" transform="translate(606 181) scale(0.21)"/>
+      <use href="#fir" transform="translate(618 182) scale(0.37)"/>
+      <use href="#fir" transform="translate(626 182) scale(0.32)"/>
+      <use href="#fir" transform="translate(634 183) scale(0.18)"/>
+      <use href="#fir" transform="translate(637 183) scale(0.34)"/>
+      <use href="#fir" transform="translate(649 186) scale(0.33)"/>
+      <use href="#fir" transform="translate(656 188) scale(0.29)"/>
+      <use href="#fir" transform="translate(663 190) scale(0.19)"/>
+      <use href="#fir" transform="translate(670 192) scale(0.15)"/>
+      <use href="#fir" transform="translate(677 193) scale(0.24)"/>
+      <use href="#fir" transform="translate(684 195) scale(0.23)"/>
+      <use href="#fir" transform="translate(692 197) scale(0.21)"/>
+      <use href="#fir" transform="translate(703 200) scale(0.25)"/>
+      <use href="#fir" transform="translate(710 202) scale(0.14)"/>
+      <use href="#fir" transform="translate(718 204) scale(0.13)"/>
+      <use href="#fir" transform="translate(726 206) scale(0.13)"/>
+      <use href="#fir" transform="translate(739 209) scale(0.16)"/>
+      <use href="#fir" transform="translate(746 211) scale(0.15)"/>
+      <use href="#fir" transform="translate(754 213) scale(0.07)"/>
+      <use href="#fir" transform="translate(760 215) scale(0.14)"/>
+      <use href="#fir" transform="translate(772 218) scale(0.09)"/>
+      <use href="#fir" transform="translate(783 221) scale(0.12)"/>
+      <use href="#fir" transform="translate(793 223) scale(0.09)"/>
     </g>
-    <g font-size="24">
-      <text x="42" y="278" fill="#eaf3ef"><tspan fill="#8ef0b1">$ </tspan>righttree pick 52569 52570</text>
-      <text x="42" y="320" font-weight="700" fill="#8ef0b1">52570</text>
+    <g fill="#103943">
+      <path d="M790 242 890 200 975 173 1056 151 1130 122 V366 H790Z"/>
+      <use href="#fir" transform="translate(790 242) scale(0.08)"/>
+      <use href="#fir" transform="translate(798 239) scale(0.07)"/>
+      <use href="#fir" transform="translate(807 235) scale(0.11)"/>
+      <use href="#fir" transform="translate(818 230) scale(0.09)"/>
+      <use href="#fir" transform="translate(825 227) scale(0.08)"/>
+      <use href="#fir" transform="translate(834 224) scale(0.16)"/>
+      <use href="#fir" transform="translate(841 221) scale(0.18)"/>
+      <use href="#fir" transform="translate(851 216) scale(0.10)"/>
+      <use href="#fir" transform="translate(859 213) scale(0.14)"/>
+      <use href="#fir" transform="translate(868 209) scale(0.23)"/>
+      <use href="#fir" transform="translate(878 205) scale(0.19)"/>
+      <use href="#fir" transform="translate(890 200) scale(0.21)"/>
+      <use href="#fir" transform="translate(897 198) scale(0.29)"/>
+      <use href="#fir" transform="translate(911 193) scale(0.28)"/>
+      <use href="#fir" transform="translate(924 189) scale(0.28)"/>
+      <use href="#fir" transform="translate(933 186) scale(0.28)"/>
+      <use href="#fir" transform="translate(941 184) scale(0.23)"/>
+      <use href="#fir" transform="translate(948 182) scale(0.15)"/>
+      <use href="#fir" transform="translate(960 178) scale(0.20)"/>
+      <use href="#fir" transform="translate(968 175) scale(0.28)"/>
+      <use href="#fir" transform="translate(975 173) scale(0.24)"/>
+      <use href="#fir" transform="translate(988 169) scale(0.34)"/>
+      <use href="#fir" transform="translate(1002 166) scale(0.44)"/>
+      <use href="#fir" transform="translate(1014 162) scale(0.23)"/>
+      <use href="#fir" transform="translate(1022 160) scale(0.48)"/>
+      <use href="#fir" transform="translate(1034 157) scale(0.35)"/>
+      <use href="#fir" transform="translate(1046 154) scale(0.42)"/>
+      <use href="#fir" transform="translate(1054 151) scale(0.54)"/>
+      <use href="#fir" transform="translate(1056 151) scale(0.33)"/>
+      <use href="#fir" transform="translate(1067 147) scale(0.44)"/>
+      <use href="#fir" transform="translate(1078 142) scale(0.63)"/>
+      <use href="#fir" transform="translate(1087 139) scale(0.52)"/>
+      <use href="#fir" transform="translate(1095 136) scale(0.29)"/>
+      <use href="#fir" transform="translate(1103 132) scale(0.49)"/>
+      <use href="#fir" transform="translate(1112 129) scale(0.70)"/>
+      <use href="#fir" transform="translate(1121 125) scale(0.62)"/>
+    </g>
+    <g fill="#0a2c34">
+      <path d="M448 188 554 196 619 228 713 245 813 281 V366 H448Z"/>
+      <use href="#fir" transform="translate(448 188) scale(1.07)"/>
+      <use href="#fir" transform="translate(459 189) scale(0.79)"/>
+      <use href="#fir" transform="translate(477 190) scale(0.74)"/>
+      <use href="#fir" transform="translate(488 191) scale(0.85)"/>
+      <use href="#fir" transform="translate(504 192) scale(0.66)"/>
+      <use href="#fir" transform="translate(519 193) scale(0.76)"/>
+      <use href="#fir" transform="translate(536 195) scale(0.83)"/>
+      <use href="#fir" transform="translate(550 196) scale(0.71)"/>
+      <use href="#fir" transform="translate(554 196) scale(0.81)"/>
+      <use href="#fir" transform="translate(569 203) scale(0.61)"/>
+      <use href="#fir" transform="translate(579 208) scale(0.48)"/>
+      <use href="#fir" transform="translate(597 217) scale(0.40)"/>
+      <use href="#fir" transform="translate(617 227) scale(0.35)"/>
+      <use href="#fir" transform="translate(619 228) scale(0.25)"/>
+      <use href="#fir" transform="translate(633 231) scale(0.36)"/>
+      <use href="#fir" transform="translate(651 234) scale(0.31)"/>
+      <use href="#fir" transform="translate(670 237) scale(0.26)"/>
+      <use href="#fir" transform="translate(687 240) scale(0.21)"/>
+      <use href="#fir" transform="translate(699 242) scale(0.35)"/>
+      <use href="#fir" transform="translate(713 245) scale(0.28)"/>
+      <use href="#fir" transform="translate(729 251) scale(0.22)"/>
+      <use href="#fir" transform="translate(745 257) scale(0.19)"/>
+      <use href="#fir" transform="translate(765 264) scale(0.21)"/>
+      <use href="#fir" transform="translate(784 271) scale(0.16)"/>
+      <use href="#fir" transform="translate(795 274) scale(0.17)"/>
+      <use href="#fir" transform="translate(807 279) scale(0.14)"/>
+    </g>
+    <g fill="#082832">
+      <path d="M731 307 878 259 1001 241 1079 209 1129 185 V366 H731Z"/>
+      <use href="#fir" transform="translate(731 307) scale(0.17)"/>
+      <use href="#fir" transform="translate(754 300) scale(0.11)"/>
+      <use href="#fir" transform="translate(767 295) scale(0.22)"/>
+      <use href="#fir" transform="translate(786 289) scale(0.20)"/>
+      <use href="#fir" transform="translate(800 285) scale(0.17)"/>
+      <use href="#fir" transform="translate(822 277) scale(0.31)"/>
+      <use href="#fir" transform="translate(841 271) scale(0.22)"/>
+      <use href="#fir" transform="translate(864 264) scale(0.36)"/>
+      <use href="#fir" transform="translate(878 259) scale(0.47)"/>
+      <use href="#fir" transform="translate(901 256) scale(0.53)"/>
+      <use href="#fir" transform="translate(925 252) scale(0.59)"/>
+      <use href="#fir" transform="translate(945 249) scale(0.28)"/>
+      <use href="#fir" transform="translate(968 246) scale(0.51)"/>
+      <use href="#fir" transform="translate(983 244) scale(0.39)"/>
+      <use href="#fir" transform="translate(1001 241) scale(0.56)"/>
+      <use href="#fir" transform="translate(1026 231) scale(0.76)"/>
+      <use href="#fir" transform="translate(1044 223) scale(0.93)"/>
+      <use href="#fir" transform="translate(1066 214) scale(1.16)"/>
+      <use href="#fir" transform="translate(1079 209) scale(0.81)"/>
+      <use href="#fir" transform="translate(1092 203) scale(0.70)"/>
+      <use href="#fir" transform="translate(1107 196) scale(0.89)"/>
+      <use href="#fir" transform="translate(1127 186) scale(1.44)"/>
+    </g>
+    <g fill="#071e28">
+      <path d="M488 252 604 292 710 322 823 318 972 280 1044 272 1126 242 V366 H488Z"/>
+      <use href="#fir" transform="translate(488 252) scale(1.32)"/>
+      <use href="#fir" transform="translate(505 258) scale(0.91)"/>
+      <use href="#fir" transform="translate(530 267) scale(0.70)"/>
+      <use href="#fir" transform="translate(551 274) scale(0.97)"/>
+      <use href="#fir" transform="translate(571 281) scale(0.73)"/>
+      <use href="#fir" transform="translate(595 289) scale(0.82)"/>
+      <use href="#fir" transform="translate(604 292) scale(0.69)"/>
+      <use href="#fir" transform="translate(631 300) scale(0.43)"/>
+      <use href="#fir" transform="translate(650 305) scale(0.52)"/>
+      <use href="#fir" transform="translate(669 311) scale(0.32)"/>
+      <use href="#fir" transform="translate(690 316) scale(0.29)"/>
+      <use href="#fir" transform="translate(710 322) scale(0.34)"/>
+      <use href="#fir" transform="translate(740 321) scale(0.36)"/>
+      <use href="#fir" transform="translate(761 320) scale(0.20)"/>
+      <use href="#fir" transform="translate(787 319) scale(0.17)"/>
+      <use href="#fir" transform="translate(806 319) scale(0.13)"/>
+      <use href="#fir" transform="translate(823 318) scale(0.13)"/>
+      <use href="#fir" transform="translate(844 313) scale(0.12)"/>
+      <use href="#fir" transform="translate(865 307) scale(0.25)"/>
+      <use href="#fir" transform="translate(895 300) scale(0.19)"/>
+      <use href="#fir" transform="translate(912 295) scale(0.18)"/>
+      <use href="#fir" transform="translate(943 288) scale(0.27)"/>
+      <use href="#fir" transform="translate(958 284) scale(0.40)"/>
+      <use href="#fir" transform="translate(972 280) scale(0.32)"/>
+      <use href="#fir" transform="translate(989 278) scale(0.36)"/>
+      <use href="#fir" transform="translate(1014 275) scale(0.65)"/>
+      <use href="#fir" transform="translate(1044 272) scale(0.58)"/>
+      <use href="#fir" transform="translate(1074 261) scale(0.55)"/>
+      <use href="#fir" transform="translate(1099 252) scale(1.14)"/>
+      <use href="#fir" transform="translate(1118 245) scale(1.16)"/>
+    </g>
+    <path fill="url(#shade)" d="M0 0H1120V348H0Z"/>
+    <!-- The two trails mirror the two ports supplied to pick. -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M765 298C744 276 656 296 656 257" stroke="#ec9884" stroke-width="4" stroke-dasharray="7 9"/>
+      <use href="#trail" stroke="#59edbb" stroke-width="17" opacity=".12"/>
+      <use href="#trail" stroke="#77f4c8" stroke-width="5"/>
+    </g>
+    <g stroke-width="4" fill="#07242c" stroke="#77f4c8">
+      <circle cx="765" cy="298" r="8"/>
+      <circle cx="954" cy="222" r="8" fill="#77f4c8" stroke="#082832"/>
+      <circle cx="656" cy="257" r="6" stroke="#ec9884"/>
+    </g>
+    <g font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="21" font-weight="600">
+      <rect x="561" y="190" width="190" height="46" rx="11" fill="#10252d" stroke="#b47b69" stroke-width="1.5"/>
+      <path d="m578 207 12 12m0-12-12 12" fill="none" stroke="#ffa68e" stroke-linecap="round" stroke-width="3"/>
+      <text x="603" y="220" fill="#ffdac7">main :3000</text>
+      <rect x="832" y="150" width="244" height="50" rx="12" fill="#80f1c7"/>
+      <path d="m851 175 6 6 12-14" fill="none" stroke="#073934" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      <text x="883" y="182" fill="#082e32">fix/cart :3001</text>
+    </g>
+    <!-- Wordmark and CLI output -->
+    <g stroke="#80f1c7" stroke-width="7" fill="#081c24">
+      <path d="M78 87V143M78 129C78 106 118 126 118 96" fill="none"/>
+      <circle cx="78" cy="83" r="9"/><circle cx="78" cy="145" r="9"/><circle cx="118" cy="86" r="9"/>
+    </g>
+    <text x="150" y="142" fill="#f5f9ee" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="750" letter-spacing="-3.5">Right<tspan fill="#80f1c7">Tree</tspan></text>
+    <g font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="26">
+      <text x="66" y="220" fill="#f5f9ee"><tspan fill="#80f1c7">$</tspan> righttree pick 3000 3001</text>
+      <text x="66" y="263" fill="#80f1c7" font-weight="700">3001</text>
     </g>
   </g>
 </svg>

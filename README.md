@@ -1,49 +1,72 @@
-# RightTree
+<p align="center">
+  <img src="docs/demo.svg" width="100%" alt="RightTree — running righttree pick 3000 3001 from fix/cart prints 3001. Port 3000 belongs to main.">
+</p>
 
-**Your tests passed. Which worktree did they hit?**
+<p align="center">
+  <a href="README.ko.md"><strong>한국어</strong></a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#playwright">Playwright</a> &nbsp;·&nbsp;
+  <a href="#cli-and-api">CLI &amp; API</a>
+</p>
 
-RightTree checks the Git working directory behind a localhost port before you run tests. It can also pick the right server from a short list of ports you give it.
+Your cart tests pass on `localhost:3000`. Then you notice your `fix/cart` server started on `3001`. Port `3000` is still serving `main`. Both return `200 OK`.
 
-[한국어](README.ko.md) · [Playwright example](examples/playwright/) · [How to contribute](CONTRIBUTING.md)
+**RightTree** checks which Git worktree the server is running in. Use `check` to stop the test run if the port belongs to another checkout, or `pick` to find the one that matches.
 
-![Both servers reply 200. RightTree rejects main and selects the server in fix/cart.](docs/demo.svg)
-
-## Try it in 15 seconds
-
-From this repository on macOS or Linux, with Node.js 20+, Git 2.28+ and `lsof` on PATH. Alpine images need the `lsof` package, since the BusyBox applet of that name does not print what RightTree reads.
+## Quick start
 
 ```sh
+git clone https://github.com/cherryberryhong/righttree.git
+cd righttree
 npm run demo
 ```
 
-No install or build step. The demo creates two temporary Git directories, starts two loopback HTTP servers and checks them with the real CLI. Both return the same body. Only one runs in the expected checkout. The demo shuts the servers down and removes the directories when it finishes.
+The demo starts two local servers in separate Git checkouts. Both reply `ready`. Watch `check` reject the first and `pick` print the second server’s port. Port numbers may differ from the example. The demo cleans up both servers and directories when it finishes.
 
-## Guard an existing server
+**Requirements** · macOS or Linux, Node.js 20+, Git 2.28+ and `lsof`. No install or build step for the demo.
 
-From your **app** directory, install a local copy of the package as a dev dependency. Replace the path with the absolute path to this checkout.
+<details>
+<summary>Homebrew Node on macOS and BusyBox on Alpine</summary>
+
+On macOS 27.2, Homebrew’s Node can get an empty socket table from `netstat`. If every check exits with code 2 for this reason, try Node from [nodejs.org](https://nodejs.org/).
+
+On Alpine, install the `lsof` package. The BusyBox applet of the same name doesn’t print the fields RightTree needs.
+
+</details>
+
+## Check a port before running tests
+
+In your **app directory**, replace `/path/to/righttree` with the absolute path to the clone above.
 
 ```sh
 npm install -D /path/to/righttree
 ./node_modules/.bin/righttree check 3000 && npx playwright test
 ```
 
-Inside an npm script the name alone is enough, for example `"pretest": "righttree check 3000"`.
+Use `./node_modules/.bin/righttree` to run the local copy. Avoid bare `npx righttree`. It may fetch an unrelated package with the same name.
 
-Do not run it as a bare `npx righttree`. If the local install is missing, npx offers to download whatever package holds that name on the public registry, which need not be this project. `npx --no-install righttree check 3000` downloads nothing new, but it is not limited to this project either: without a local install, npx runs a `righttree` it finds in a parent directory's `node_modules/.bin`, in the global npm directory, or in its own cache from an earlier download. Only the path `./node_modules/.bin/righttree` always means the local copy.
+<details>
+<summary>How <code>npx --no-install</code> finds the binary</summary>
 
-Or run the file directly from your app without installing it:
+`npx --no-install righttree check 3000` won’t download anything new. If the local copy is missing, npx can still run a binary from a parent directory’s `node_modules/.bin`, the global npm directory, or its own cache.
+
+</details>
+
+In an npm script, you can use `"pretest": "righttree check 3000"`. To skip installation entirely, run the file directly from your app directory.
 
 ```sh
 node /path/to/righttree/bin/righttree.js check 3000
 ```
 
-If the server is still starting, let RightTree wait for it. `--wait` keeps checking while nothing is listening yet, and stops as soon as there is an answer.
+If the server is still starting, `--wait` retries while the port is empty. It stops as soon as it gets an answer.
 
 ```sh
 ./node_modules/.bin/righttree check 3000 --wait 30 && npx playwright test
 ```
 
-If a dev server falls back to another port, supply the possible ports yourself. A successful `pick` writes only the matching number to stdout.
+### Pick a port
+
+If your dev server switches ports, pass the candidates to `pick`. On success it writes just the port number to stdout.
 
 ```sh
 port=$(./node_modules/.bin/righttree pick 3000 3001 5173) || exit 1
@@ -52,7 +75,7 @@ printf 'http://localhost:%s\n' "$port"
 
 `pick` accepts up to eight explicit ports. A missing listener is skipped. Multiple matches or an unverified listener stop selection. RightTree cannot distinguish two different apps in the same checkout.
 
-## When Playwright starts the server
+## Playwright
 
 [Playwright can reuse an existing server](https://playwright.dev/docs/test-webserver). In that case its startup command never runs. Keep `webServer` at the top level and call RightTree from [global setup](https://playwright.dev/docs/test-global-setup-teardown) after the server is ready.
 
@@ -78,7 +101,16 @@ Set `globalSetup: './check-server.mjs'` in your Playwright config. Use the same 
 | `righttree pick 3000 3001` | Print one unambiguous match, otherwise fail. |
 | `righttree check 3000 --json` | Print one line of JSON. Also supported by `pick`. |
 
-Exit codes are **0** for a match, **1** for a different tree (all candidates for `pick`), **2** for missing, ambiguous, unknown or tool errors, and **64** for invalid usage, which includes running `righttree` with no command. If the answer of `pick` or `--json` cannot be written to stdout, the exit code is 2. Run `righttree --help` for the full syntax.
+| Exit | Meaning |
+| --- | --- |
+| `0` | The worktree matches. |
+| `1` | The server belongs to another worktree. For `pick`, every candidate mismatched. |
+| `2` | Missing, unknown or ambiguous result, a tool error, or a failure to write `pick` or `--json` output. |
+| `64` | Invalid usage, including `righttree` without a command. |
+
+Run `righttree --help` for the full syntax.
+
+### JavaScript
 
 ```js
 import { checkPort } from 'righttree';
@@ -87,9 +119,18 @@ const result = checkPort(3000);
 console.log(result.status); // match | mismatch | missing | unknown
 ```
 
-Both functions are synchronous. `checkPort` throws on invalid arguments or inspection errors. `assertWorktree` also throws for every non-match. `cwd` takes a path or a `URL` object with the `file:` scheme, and it is the only option: any other name is a `TypeError`, so a misspelt `cwd` cannot fall back to the current directory unnoticed. The options must be a plain object for the same reason: a `URL` passed in place of `{ cwd }` is a `TypeError` too. `checkPorts([3000, 3001])` returns one result per port and asks Git for the expected tree once. An error with `code: 'RIGHTTREE_BUSY'` is transient. The listeners changed during the check or `lsof` timed out, so a second attempt may succeed. Use the functions at startup rather than inside a request handler.
+These functions are synchronous. Call them at startup, outside your request handlers.
 
-### JSON
+- `checkPort(3000)` returns a result. It throws on invalid arguments or inspection errors.
+- `assertWorktree(3000)` also throws on any non-match.
+- `checkPorts([3000, 3001])` returns one result per port and asks Git for the expected tree once.
+
+Pass options as a plain object. The only option is `cwd`, a path or a `file:` URL. A misspelled key or a bare URL in place of `{ cwd }` raises a `TypeError`, so RightTree won’t silently check the current directory.
+
+If the error code is `RIGHTTREE_BUSY`, the listeners changed during the check or `lsof` timed out. Retrying may help.
+
+<details>
+<summary><strong>JSON output and listener diagnostics</strong></summary>
 
 ```json
 {
@@ -121,14 +162,27 @@ The output is one line. `addresses` holds `127.0.0.1`, `::1`, or `*` for a wildc
 
 Control characters and direction marks in paths and names are written as `\u` escapes, so the line is safe to print and still parses to the real values. An error is `{"status":"error","message":"..."}`.
 
+</details>
+
 ## What a match means
 
-1. Git resolves the expected checkout to its physical root. Symlinks and nested directories work. Two clones on the same branch have different roots. A directory counts only when Git says it is inside the working tree, it lies under that root on disk, and Git finds the same repository from there as from the root. A stray directory or a nested repository that points at another tree through `core.worktree` does not count.
+RightTree compares the Git root of your directory with the Git root of each process listening on the port. Two clones on the same branch count as different worktrees.
+
+<details>
+<summary>How RightTree checks a listener</summary>
+
+1. Git resolves the expected checkout to its physical root. Symlinks and nested directories work. A directory counts only when Git says it is inside the working tree, it lies under that root on disk, and Git finds the same repository from there as from the root. A stray directory or a nested repository that points at another tree through `core.worktree` does not count.
 2. `lsof` looks up TCP listeners on the supplied port, including IPv4 and IPv6 loopback and wildcard bindings. RightTree compares each process’s current directory with its device and inode, then checks the set of listeners again.
 3. The kernel’s socket table (`/usr/sbin/netstat` on macOS, `/proc/net/tcp` on Linux) is compared with what `lsof` showed. A listening socket without a visible owner, such as a server started with `sudo`, by another account or by a container runtime, is reported as a hidden listener. The result is then `unknown`, never `missing` or a pass.
 4. Every visible owner must resolve to the expected Git root. Branch names are display labels only.
 
-**Limits.**
+</details>
+
+A match doesn’t tell you which route you hit, whether the build is fresh or whether the server is ready. Use a direct dev server and a separate health check. Never use RightTree to make authorization decisions.
+
+<details>
+<summary>Limits with proxies, containers, submodules and hidden listeners</summary>
+
 
 - A process can change directories or restart after inspection.
 - RightTree looks at the process that holds the listening socket, and at the directory that process is in now. A process manager, a cluster primary, a proxy or a tunnel holds the socket for something else. A server started by path from another directory, as with `node ../other/server.js`, reports the directory it was started from. `npm --prefix DIR run dev` changes into `DIR` first, so `DIR` is what gets compared.
@@ -137,11 +191,21 @@ Control characters and direction marks in paths and names are written as `\u` es
 - Hidden listeners are found by counting sockets per loopback address, not the processes that hold them. A process you cannot inspect that holds the same listening socket as a visible process adds no socket and goes unnoticed, for example a service manager that keeps the socket it handed to your server. On Linux the count covers the network namespace RightTree runs in.
 - Recent macOS (seen on 27.2) hands `netstat` an empty socket table when the program that runs it has an ad-hoc code signature, as Node from Homebrew has, or was started by such a program. A hidden listener cannot be ruled out then, so every check exits 2 and says so. The Node from nodejs.org is not affected.
 - An IPv6-only socket can match even when your client requires IPv4.
-- A match says nothing about the route, build freshness or HTTP readiness. Use a direct dev server and a separate health check.
 
-This is a developer convenience, never an authorization check.
+</details>
 
-**Privacy.** The CLI and library run local `git` and `lsof` commands, read the local socket table, and make no HTTP requests. They do not stop processes or change ports. `git` and `lsof` are looked up in the absolute directories of `PATH`, skipping any `node_modules/.bin` however the entry is spelled or linked, and get a reduced environment. That is where npm, pnpm and Yarn 1 put the commands of your dependencies. Yarn 2 and later put them in a temporary folder under another name, which is searched like any other directory. There, a direct dependency that declares a command named `git` or `lsof` runs in its place. On macOS, `/usr/sbin/lsof` is used when `PATH` has no `lsof` that can be started. Git also receives `HOME` and `XDG_CONFIG_HOME` so that your own Git settings such as `safe.directory` apply, and `SUDO_UID` when you run under `sudo`. Output can contain branch names, directory names, command names and PIDs. JSON and ambiguous labels reveal absolute paths. Redact diagnostics before sharing.
+### Privacy
+
+The CLI and library run local `git` and `lsof` commands, read the local socket table, and make no HTTP requests. They do not stop processes or change ports.
+
+Output can contain branch names, directory names, command names and PIDs. JSON and ambiguous labels reveal absolute paths. **Redact diagnostics before sharing.**
+
+<details>
+<summary>How RightTree finds Git and lsof</summary>
+
+`git` and `lsof` are looked up in the absolute directories of `PATH`, skipping any `node_modules/.bin` however the entry is spelled or linked, and get a reduced environment. That is where npm, pnpm and Yarn 1 put the commands of your dependencies. Yarn 2 and later put them in a temporary folder under another name, which is searched like any other directory. There, a direct dependency that declares a command named `git` or `lsof` runs in its place. On macOS, `/usr/sbin/lsof` is used when `PATH` has no `lsof` that can be started. Git also receives `HOME` and `XDG_CONFIG_HOME` so that your own Git settings such as `safe.directory` apply, and `SUDO_UID` when you run under `sudo`.
+
+</details>
 
 ## Development
 

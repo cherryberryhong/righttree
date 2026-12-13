@@ -1,57 +1,82 @@
-# RightTree
+<p align="center">
+  <img src="docs/demo.svg" width="100%" alt="RightTree — fix/cart에서 righttree pick 3000 3001을 실행하면 3001이 출력돼. 3000은 main에서 띄운 서버야.">
+</p>
 
-**방금 통과한 테스트, 어느 브랜치의 서버를 검사했을까?**
+<p align="center">
+  <a href="README.md"><strong>English</strong></a> &nbsp;·&nbsp;
+  <a href="#바로-실행하기">시작하기</a> &nbsp;·&nbsp;
+  <a href="#playwright">Playwright</a> &nbsp;·&nbsp;
+  <a href="#결과-읽기">결과 읽기</a>
+</p>
 
-두 작업 트리에서 서버를 띄웠는데 둘 다 `200 OK`라면 응답만으로는 구별하기 어려워. RightTree는 포트를 열고 있는 프로세스의 작업 폴더가 현재 Git 작업 트리에 속하는지 확인해.
+장바구니 테스트가 통과했어. 그런데 테스트가 접속한 `3000`번 포트엔 아까 `main`에서 띄운 서버가 그대로 떠 있어. 방금 고친 `fix/cart`의 서버는 `3001`번에 떴고, 둘 다 `200 OK`를 돌려줘.
 
-[English](README.md) · [Playwright 예제](examples/playwright/) · [기여 방법](CONTRIBUTING.md)
-
-![두 서버가 모두 200을 반환하지만 fix/cart에서 실행 중인 52570만 선택된다.](docs/demo.svg)
+**RightTree**는 서버가 어느 Git 작업 트리에서 실행 중인지 확인해. `check`로 테스트를 시작하기 전에 포트를 확인하거나, `pick`으로 현재 작업 트리에 맞는 포트를 고를 수 있어.
 
 ## 바로 실행하기
 
-macOS 또는 Linux에서 Node.js 20 이상, Git 2.28 이상, `lsof`가 필요해. Alpine 이미지에 들어 있는 BusyBox `lsof`는 RightTree가 읽는 형식으로 출력하지 않으니까 `lsof` 패키지를 따로 설치해야 해. 저장소 루트에서 실행하면 돼.
-
 ```sh
+git clone https://github.com/cherryberryhong/righttree.git
+cd righttree
 npm run demo
 ```
 
-설치나 빌드 없이 임시 Git 폴더 두 곳에 로컬 서버를 띄워. 두 서버가 똑같이 `ready`라고 응답해도 다른 폴더의 서버는 차단돼. 데모가 끝나면 서버를 종료하고 임시 폴더를 지워.
+데모는 임시 Git 폴더 두 곳에 서버를 하나씩 띄워. 둘 다 `ready`라고 응답하지만 `check`는 첫 번째 서버를 거르고, `pick`은 두 번째 서버의 포트 번호를 출력해. 실제 포트 번호는 예시와 다를 수 있어. 데모가 끝나면 서버를 끄고 임시 폴더를 지워.
 
-## 이미 서버가 떠 있을 때
+**실행 환경** · macOS 또는 Linux, Node.js 20 이상, Git 2.28 이상, `lsof`. 데모는 설치나 빌드 없이 실행할 수 있어.
 
-검사할 **앱 프로젝트**에서 아래 경로를 RightTree의 실제 절대 경로로 바꿔서 실행해.
+<details>
+<summary>macOS에서 Homebrew로 Node를 설치했거나 Alpine을 쓴다면</summary>
 
-```sh
-node /path/to/righttree/bin/righttree.js check 3000
-```
+macOS 27.2에서 Homebrew로 설치한 Node를 쓰면 `netstat`이 빈 소켓 목록을 돌려줄 때가 있어. 이 문제로 매번 종료 코드 2가 나온다면 [nodejs.org](https://nodejs.org/)에서 받은 Node로 실행해 봐.
 
-앱의 개발 의존성으로 추가하면 테스트 명령과 연결할 수 있어.
+Alpine에 기본으로 들어 있는 BusyBox `lsof`는 필요한 항목을 출력하지 않아. `lsof` 패키지를 따로 설치해 줘.
+
+</details>
+
+## 테스트 전에 포트 확인하기
+
+**테스트할 앱 폴더**에서 실행해. `/path/to/righttree`는 위에서 복제한 RightTree 폴더의 절대 경로로 바꿔 줘.
 
 ```sh
 npm install -D /path/to/righttree
 ./node_modules/.bin/righttree check 3000 && npx playwright test
 ```
 
-npm 스크립트 안에서는 이름만 써도 돼. 예: `"pretest": "righttree check 3000"`.
+앱에 설치한 버전을 쓰려면 `./node_modules/.bin/righttree`로 실행해. `npx righttree`만 입력하면 이름이 같은 다른 패키지를 내려받을 수 있어.
 
-그냥 `npx righttree`라고 실행하지는 마. 로컬에 설치돼 있지 않으면 npx가 공개 레지스트리에서 같은 이름의 패키지를 내려받으려고 하는데, 그게 이 프로젝트라는 보장이 없어. `npx --no-install righttree check 3000`은 새로 내려받지는 않지만, 이 프로젝트 것만 실행한다는 보장도 없어. 로컬에 없으면 상위 폴더의 `node_modules/.bin`, 전역 설치, 예전에 내려받아 npx 캐시에 남은 같은 이름의 패키지를 실행해. 확실히 로컬 것만 실행하려면 `./node_modules/.bin/righttree`처럼 경로로 써.
+<details>
+<summary><code>npx --no-install</code>을 써도 주의할 점</summary>
 
-서버가 아직 뜨는 중이라면 기다리게 할 수 있어. `--wait`는 포트에 아무것도 없는 동안만 다시 확인하고, 답이 나오면 바로 끝나.
+`npx --no-install righttree check 3000`은 새로 내려받지 않아. 그래도 앱에 설치된 버전이 없으면 상위 폴더의 `node_modules/.bin`, npm 전역 폴더, npx 캐시에 있는 같은 이름의 명령을 실행할 수 있어.
+
+</details>
+
+npm 스크립트에서는 `"pretest": "righttree check 3000"`처럼 이름만 써도 돼. 앱에 설치하지 않고 바로 실행할 수도 있어.
+
+```sh
+node /path/to/righttree/bin/righttree.js check 3000
+```
+
+서버가 뜨는 중이라면 `--wait`를 붙여 줘. 포트가 비어 있는 동안만 다시 확인하고 결과가 나오면 바로 끝나.
 
 ```sh
 ./node_modules/.bin/righttree check 3000 --wait 30 && npx playwright test
 ```
 
-포트가 자동으로 바뀌었다면 후보를 직접 지정해.
+### 포트가 바뀌었을 때
+
+`pick`에 후보 포트를 넘기면 현재 작업 트리에 맞는 포트 번호만 출력해.
 
 ```sh
 ./node_modules/.bin/righttree pick 3000 3001 5173
 ```
 
-후보는 최대 8개야. 현재 작업 트리에 속하는 포트가 하나일 때만 번호를 출력해. 빈 포트는 건너뛰고, 둘 이상이 일치하거나 확인할 수 없는 프로세스가 있으면 멈춰. `pick`에도 `--wait`와 `--json`을 쓸 수 있어. `pick --wait`는 일치하는 포트도, 확인할 수 없는 리스너도 없고 후보 중 아직 빈 포트가 하나라도 있는 동안만 기다려.
+후보는 최대 8개야. 빈 포트는 건너뛰고, 둘 이상이 일치하거나 확인할 수 없는 프로세스가 있으면 멈춰. 같은 작업 트리에서 실행한 앱끼리는 구별할 수 없어.
 
-## Playwright가 서버를 띄울 때
+`pick`에도 `--wait`와 `--json`을 쓸 수 있어. `pick --wait`는 일치하는 포트도, 확인할 수 없는 리스너도 없고 후보 중 아직 빈 포트가 하나라도 있는 동안만 기다려.
+
+## Playwright
 
 [기존 서버 재사용](https://playwright.dev/docs/test-webserver)이 켜져 있으면 Playwright가 서버 시작 명령을 건너뛸 수 있어. 최상위 `webServer`를 쓰는 프로젝트라면 서버 준비가 끝난 뒤 실행되는 `globalSetup`에서 확인해.
 
@@ -75,9 +100,22 @@ export default function setup({ rootDir }) {
 | `2` | 서버 없음, 확인 불가, 중복 일치 또는 도구 오류. `pick`이나 `--json`의 결과를 출력하지 못한 경우도 포함 |
 | `64` | 잘못된 명령이나 옵션. 명령 없이 `righttree`만 실행한 경우도 포함 |
 
-`-C 폴더`로 기준 폴더를 바꾸고, `--wait 초`(최대 600)로 서버가 뜰 때까지 기다리고, `--json`으로 진단 정보를 받아. `check -q`는 결과를 출력하지 않아. 라이브러리의 동기 함수 `checkPort(3000)`은 결과 객체를 반환해. 그 `status`는 `match`(일치), `mismatch`(다른 작업 트리), `missing`(리스너 없음), `unknown`(확인 불가) 중 하나야. `assertWorktree(3000)`은 일치하지 않으면 예외를 던져. 두 함수 모두 인자나 검사 도구에 문제가 있으면 예외를 던져. `cwd`에는 경로나 `file:` 스킴의 `URL` 객체를 넣을 수 있어. 옵션은 `cwd` 하나뿐이고 다른 이름을 넣으면 `TypeError`가 나. `cwd`를 잘못 적었을 때 조용히 현재 폴더로 검사하는 일을 막으려는 거야. 같은 이유로 옵션은 `{ cwd }`처럼 평범한 객체여야 해. `{ cwd }` 대신 `URL` 객체를 그대로 넣어도 `TypeError`가 나. 포트가 여러 개면 `checkPorts([3000, 3001])`을 써. 포트마다 결과를 하나씩 돌려주고 기준 트리는 Git에 한 번만 물어봐. 예외의 `code`가 `RIGHTTREE_BUSY`라면 일시적인 실패야. 검사 도중 리스너가 바뀌었거나 `lsof`가 제시간에 끝나지 않은 경우라서 다시 시도하면 될 수 있어. 두 함수는 끝날 때까지 프로세스를 붙잡으니까 요청을 처리하는 중이 아니라 시작할 때 써.
+`-C 폴더`로 기준 폴더를 바꾸고, `--wait 초`(최대 600)로 서버가 뜰 때까지 기다리고, `--json`으로 진단 정보를 받아. `check -q`는 결과를 출력하지 않아.
 
-### JSON
+### JavaScript
+
+라이브러리의 동기 함수 `checkPort(3000)`은 결과 객체를 반환해. 그 `status`는 `match`(일치), `mismatch`(다른 작업 트리), `missing`(리스너 없음), `unknown`(확인 불가) 중 하나야.
+
+`assertWorktree(3000)`은 일치하지 않으면 예외를 던져. 두 함수 모두 인자나 검사 도구에 문제가 있으면 예외를 던져.
+
+`cwd`에는 경로나 `file:` 스킴의 `URL` 객체를 넣을 수 있어. 옵션은 `cwd` 하나뿐이고 다른 이름을 넣으면 `TypeError`가 나. `cwd`를 잘못 적었을 때 조용히 현재 폴더로 검사하는 일을 막으려는 거야. 같은 이유로 옵션은 `{ cwd }`처럼 평범한 객체여야 해. `{ cwd }` 대신 `URL` 객체를 그대로 넣어도 `TypeError`가 나.
+
+포트가 여러 개면 `checkPorts([3000, 3001])`을 써. 포트마다 결과를 하나씩 돌려주고 기준 트리는 Git에 한 번만 물어봐.
+
+예외의 `code`가 `RIGHTTREE_BUSY`라면 일시적인 실패야. 검사 도중 리스너가 바뀌었거나 `lsof`가 제시간에 끝나지 않은 경우라서 다시 시도하면 될 수 있어. 모두 동기 함수라서 요청 처리 중에는 피하고 앱이 시작할 때 써.
+
+<details>
+<summary><strong>JSON 출력 예시와 리스너별 진단 정보</strong></summary>
 
 ```json
 {
@@ -109,21 +147,48 @@ export default function setup({ rootDir }) {
 
 경로나 이름에 든 제어 문자와 방향 표시 문자는 `\u` 이스케이프로 출력돼. 그대로 화면에 찍어도 안전하고, 파싱하면 원래 값이 나와. 오류는 `{"status":"error","message":"..."}` 형태야.
 
+</details>
+
 ## 확인할 수 있는 범위
 
-Git이 알려 준 실제 작업 트리 루트를 비교해. 브랜치명이 같아도 다른 복제본이면 막아. Git이 "작업 트리 안"이라고 답하고, 실제로 그 루트 아래에 있고, 그 폴더와 루트에서 Git이 같은 저장소를 찾을 때만 인정해. 그래서 `core.worktree` 설정으로 다른 트리를 가리키기만 하는 폴더나 트리 안에 들어 있는 별도 저장소는 통과하지 못해. `lsof`로 IPv4·IPv6 로컬 및 전체 인터페이스 리스너를 함께 확인하고, 검사 도중 리스너 목록이 달라지면 멈춰.
+현재 폴더와 포트를 열고 있는 각 프로세스의 작업 폴더가 같은 Git 작업 트리에 속하는지 확인해. 브랜치명이 같아도 복제한 폴더가 다르면 다른 트리로 봐.
+
+<details>
+<summary>작업 트리와 리스너를 확인하는 과정</summary>
+
+Git이 "작업 트리 안"이라고 답하고, 실제로 그 루트 아래에 있고, 그 폴더와 루트에서 Git이 같은 저장소를 찾을 때만 인정해. 그래서 `core.worktree` 설정으로 다른 트리를 가리키기만 하는 폴더나 트리 안에 들어 있는 별도 저장소는 통과하지 못해. `lsof`로 IPv4·IPv6 로컬 및 전체 인터페이스 리스너를 함께 확인하고, 검사 도중 리스너 목록이 달라지면 멈춰.
 
 커널의 소켓 목록(macOS는 `/usr/sbin/netstat`, Linux는 `/proc/net/tcp`)도 함께 대조해. `sudo`로 띄운 서버, 다른 계정의 서버, 컨테이너 런타임이 연 포트처럼 `lsof`에 주인이 보이지 않는 소켓이 있으면 "숨은 리스너"로 표시하고 결과는 확인 불가(`unknown`)가 돼. 서버 없음이나 통과로 처리하지 않아.
 
-- 같은 작업 트리 안의 다른 앱, 빌드의 최신 여부, HTTP 응답이나 클라이언트의 연결 가능 여부까지는 판별할 수 없어.
+</details>
+
+같은 작업 트리 안의 다른 앱, 빌드의 최신 여부, HTTP 응답이나 클라이언트의 연결 가능 여부까지는 판별할 수 없어. 검사 직후 서버가 바뀔 수도 있어. 접근 권한을 결정하는 용도로 쓰지 마.
+
+<details>
+<summary>프록시, 컨테이너, 서브모듈과 숨은 리스너 관련 제약</summary>
+
 - IPv6로만 열린 소켓도 일치로 나올 수 있어. 클라이언트가 IPv4로만 접속한다면 따로 확인해야 해.
 - 리스닝 소켓을 실제로 쥐고 있는 프로세스와 그 프로세스의 현재 폴더를 봐. 프로세스 매니저, 클러스터의 주 프로세스, 프록시, 터널은 다른 프로그램 대신 소켓을 쥐고 있어. `node ../other/server.js`처럼 다른 폴더에서 경로로 띄운 서버는 띄운 위치의 폴더로 보여. `npm --prefix DIR run dev`는 먼저 `DIR`로 이동하니까 `DIR`이 비교 대상이 돼.
 - 루트는 경로로 비교해. Linux의 바인드 마운트처럼 같은 트리를 다른 마운트 위치로 열면 다른 트리로 봐.
 - 서브모듈은 별개의 작업 트리야. 서브모듈 안에서 띄운 서버는 바깥 프로젝트와 일치하지 않고, 반대도 마찬가지야. 복제본 안에 또 복제본이 있을 때도 같아. 프로젝트 자체는 저장소가 아닌데 상위 폴더가 저장소라면 그 상위 저장소가 비교 기준이 돼.
 - 숨은 리스너는 로컬 주소별 소켓 개수를 세어서 찾아. 소켓을 쥔 프로세스를 세는 게 아니야. 그래서 내가 볼 수 없는 프로세스가 보이는 프로세스와 같은 리스닝 소켓을 함께 쥐고 있으면 소켓 수가 늘지 않아서 알아채지 못해. 서버에 소켓을 넘겨주고도 계속 쥐고 있는 서비스 관리자가 그런 예야. Linux에서는 RightTree가 실행된 네트워크 네임스페이스만 세.
 - 최근 macOS(27.2에서 확인)는 Homebrew로 설치한 Node처럼 임시(ad-hoc) 서명된 프로그램이나 그런 프로그램이 실행한 프로그램에는 `netstat` 소켓 목록을 비워서 돌려줘. 그러면 숨은 리스너가 없다고 확인할 수 없으니까 모든 검사가 종료 코드 2로 끝나고 이유를 알려 줘. nodejs.org에서 받은 Node는 괜찮아.
-- 검사 직후 서버가 바뀔 수도 있어. 접근 권한을 결정하는 용도로 쓰지 마.
-- CLI와 라이브러리는 로컬의 `git`과 `lsof`를 실행하고 로컬 소켓 목록을 읽을 뿐, HTTP 요청을 보내거나 서버를 종료하지 않아. `git`과 `lsof`는 `PATH`의 절대 경로에서만 찾고 `node_modules/.bin`은 어떻게 적혀 있든, 심볼릭 링크로 가리키든 건너뛰어. npm, pnpm, Yarn 1이 의존성 명령을 두는 곳이 거기라서 그래. Yarn 2 이상은 이름이 다른 임시 폴더에 두는데, 그 폴더는 다른 폴더와 똑같이 찾아봐. 그래서 직접 의존성이 `git`이나 `lsof`라는 이름의 명령을 내놓으면 그게 대신 실행돼. 두 도구는 `PATH` 등 꼭 필요한 환경 변수만 남긴 상태로 실행해. macOS에서는 `PATH`에 실행할 수 있는 `lsof`가 없으면 `/usr/sbin/lsof`를 써. Git에는 `safe.directory` 같은 내 설정이 적용되도록 `HOME`과 `XDG_CONFIG_HOME`을, `sudo`로 실행했을 때는 `SUDO_UID`를 추가로 넘겨. 데모와 테스트는 임시 서버를 사용해.
-- 로그를 공유할 때는 브랜치명, 경로, 명령 이름, PID를 가려 줘. JSON이나 이름이 겹치는 결과에는 절대 경로가 포함돼.
 
-`npm test`로 테스트를 실행할 수 있어. [MIT 라이선스](LICENSE)를 사용해.
+</details>
+
+### 진단 정보와 개인정보
+
+CLI와 라이브러리는 로컬의 `git`과 `lsof`를 실행하고 로컬 소켓 목록을 읽을 뿐, HTTP 요청을 보내거나 서버를 종료하지 않아. 데모와 테스트는 임시 서버를 사용해.
+
+로그를 공유할 때는 **브랜치명, 경로, 명령 이름, PID를 가려 줘.** JSON이나 이름이 겹치는 결과에는 절대 경로가 포함돼.
+
+<details>
+<summary>Git과 lsof를 찾는 경로와 환경 변수</summary>
+
+`git`과 `lsof`는 `PATH`의 절대 경로에서만 찾고 `node_modules/.bin`은 어떻게 적혀 있든, 심볼릭 링크로 가리키든 건너뛰어. npm, pnpm, Yarn 1이 의존성 명령을 두는 곳이 거기라서 그래. Yarn 2 이상은 이름이 다른 임시 폴더에 두는데, 그 폴더는 다른 폴더와 똑같이 찾아봐. 그래서 직접 의존성이 `git`이나 `lsof`라는 이름의 명령을 내놓으면 그게 대신 실행돼. 두 도구는 `PATH` 등 꼭 필요한 환경 변수만 남긴 상태로 실행해. macOS에서는 `PATH`에 실행할 수 있는 `lsof`가 없으면 `/usr/sbin/lsof`를 써. Git에는 `safe.directory` 같은 내 설정이 적용되도록 `HOME`과 `XDG_CONFIG_HOME`을, `sudo`로 실행했을 때는 `SUDO_UID`를 추가로 넘겨.
+
+</details>
+
+## 개발
+
+`npm test`로 테스트를 실행해. 지원 환경과 테스트 방법은 [기여 가이드](CONTRIBUTING.md)에서 확인할 수 있어. 라이선스는 [MIT](LICENSE)야.
