@@ -129,14 +129,44 @@ test('reads the macOS socket table from the fixed netstat path and fails closed'
     { status: 1, signal: null, stdout: NETSTAT },
     { status: null, signal: 'SIGTERM', stdout: NETSTAT },
     { status: null, signal: null, stdout: '', error: Object.assign(new Error('late'), { code: 'ETIMEDOUT' }) },
-    { status: 0, signal: null, stdout: '' },
+    { status: 0, signal: null, stdout: 'unexpected' },
   ]) assert.throws(() => kernelListeners(13000, darwin(result)), /netstat/, JSON.stringify(result));
-  // macOS answers a program it does not show the table to with success and
-  // no output. The message has to say what to do about it.
-  assert.throws(() => kernelListeners(13000, darwin({ status: 0, signal: null, stdout: '' })),
-    /listed no sockets.*ad-hoc code signature.*nodejs\.org/);
-  // A failure is not mistaken for that.
   assert.throws(() => kernelListeners(13000, darwin({ status: 1, signal: null, stdout: '' })), /Could not read/);
+  assert.ok(calls.every(([path]) => path === '/usr/sbin/netstat'));
+});
+
+test('only an empty successful netstat falls back to one numeric TCP snapshot', () => {
+  const header = ',state,\nnode.123,,\n';
+  const table = header + [
+    'tcp4 127.0.0.1:3000<->*:*,Listen,',
+    'tcp4 127.0.0.1:3000<->*:*,Listen,',
+    'tcp6 ::1.3000<->*.*,Listen,',
+    'tcp4 *:3000<->*:*,Listen,',
+    'tcp6 *.3000<->*.*,LISTEN ,',
+    'tcp4 *:*<->*:*,Closed,',
+    'tcp4 192.0.2.1:3000<->*:*,Listen,',
+    'tcp4 127.0.0.1:3000<->127.0.0.1:50000,Established,',
+    'tcp6 ::1.13000<->*.*,Listen,',
+    '',
+  ].join('\n');
+  const fallback = (stdout, status = 0) => ({
+    platform: 'darwin',
+    run(path, args, options) {
+      if (path === '/usr/sbin/netstat') return { status: 0, stdout: '' };
+      assert.equal(path, '/usr/bin/nettop');
+      assert.deepEqual(args, ['-n', '-m', 'tcp', '-L', '1', '-J', 'state']);
+      assert.deepEqual(Object.keys(options.env).sort(), ['GIT_TERMINAL_PROMPT', 'LC_ALL', 'PATH']);
+      return { status, stdout };
+    },
+  });
+  assert.deepEqual(kernelListeners(3000, fallback(table)), ['127.0.0.1', '127.0.0.1', '::1', '*', '*']);
+  assert.deepEqual(kernelListeners(80, fallback(table)), []);
+  assert.throws(() => kernelListeners(3000, fallback('')), /nettop.*nodejs\.org/);
+  for (const output of [header, table.slice(1), table.trimEnd(), table + 'tcp4 broken,Listen,\n',
+    table + 'tcp4 *:*<->*:*,Listen,\n']) {
+    assert.throws(() => kernelListeners(3000, fallback(output)), /nettop/);
+  }
+  assert.throws(() => kernelListeners(3000, fallback(table, 1)), /nettop/);
 });
 
 test('names a socket so that one shared by several processes counts once', () => {

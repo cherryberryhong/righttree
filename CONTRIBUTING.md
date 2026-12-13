@@ -6,11 +6,11 @@ A useful bug report tells us which directory owned the socket and which one you 
 
 Use Node 20+, Git 2.28+ and lsof on macOS or Linux. Run `npm test` and `npm run demo` from the checkout. No npm install is needed. Tests bind ephemeral loopback ports, use disposable Git directories and check the CLI as a child process. The optional [Playwright example](examples/playwright/) has separate setup instructions.
 
-On macOS, run the suite with the Node from nodejs.org, from a terminal and shell that are not ad-hoc signed. Recent macOS (seen on 27.2) hands `netstat` an empty socket table under a Node with an ad-hoc code signature, such as the one from Homebrew, and every test that starts a server then fails.
+On macOS 27, try the suite with both Homebrew Node and Node from nodejs.org. If `netstat` succeeds with empty output, RightTree reads one TCP snapshot from `nettop`.
 
 `node --test --experimental-test-coverage test/*.test.js` prints a coverage table.
 
-The CI matrix covers Node 20 and 24 on macOS and Ubuntu. Please add regression coverage for platform-specific output using synthetic input: NUL-delimited records for lsof, and text tables for `netstat` and `/proc/net/tcp`. Build those records the way the tool writes them. A process set holds `p` and `c`, a file set holds `f` and the fields that belong to that file, and device numbers are hexadecimal. The `d` field of a socket is a kernel address on macOS (`0x...`) and the socket number on Linux. lsof before 4.99.7 prints a descriptor from 10000 up as `*` and its last three digits, and later versions print the number in full. Both forms are accepted. Verify that an uncertain result cannot silently pass.
+The CI matrix covers Node 20 and 24 on macOS and Ubuntu. Please add regression coverage for platform-specific output using synthetic input: NUL-delimited records for lsof, and text tables for `netstat`, `nettop` and `/proc/net/tcp`. Build those records the way the tool writes them. A process set holds `p` and `c`, a file set holds `f` and the fields that belong to that file, and device numbers are hexadecimal. The `d` field of a socket is a kernel address on macOS (`0x...`) and the socket number on Linux. lsof before 4.99.7 prints a descriptor from 10000 up as `*` and its last three digits, and later versions print the number in full. Both forms are accepted. Verify that an uncertain result cannot silently pass.
 
 The Linux paths have unit tests with synthetic input only. If you change them, run the suite on Linux as well.
 

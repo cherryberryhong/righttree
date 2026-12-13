@@ -28,7 +28,7 @@ The demo starts two local servers in separate Git checkouts. Both reply `ready`.
 <details>
 <summary>Homebrew Node on macOS and BusyBox on Alpine</summary>
 
-On macOS 27.2, Homebrew’s Node can get an empty socket table from `netstat`. If every check exits with code 2 for this reason, try Node from [nodejs.org](https://nodejs.org/).
+On macOS 27, `netstat` can return no data under Homebrew Node. RightTree then checks `nettop` automatically. If neither tool provides a usable socket table, the CLI exits with code 2. Try Node from [nodejs.org](https://nodejs.org/).
 
 On Alpine, install the `lsof` package. The BusyBox applet of the same name doesn’t print the fields RightTree needs.
 
@@ -173,7 +173,7 @@ RightTree compares the Git root of your directory with the Git root of each proc
 
 1. Git resolves the expected checkout to its physical root. Symlinks and nested directories work. A directory counts only when Git says it is inside the working tree, it lies under that root on disk, and Git finds the same repository from there as from the root. A stray directory or a nested repository that points at another tree through `core.worktree` does not count.
 2. `lsof` looks up TCP listeners on the supplied port, including IPv4 and IPv6 loopback and wildcard bindings. RightTree compares each process’s current directory with its device and inode, then checks the set of listeners again.
-3. The kernel’s socket table (`/usr/sbin/netstat` on macOS, `/proc/net/tcp` on Linux) is compared with what `lsof` showed. A listening socket without a visible owner, such as a server started with `sudo`, by another account or by a container runtime, is reported as a hidden listener. The result is then `unknown`, never `missing` or a pass.
+3. The kernel’s socket table (`/usr/sbin/netstat` or `/usr/bin/nettop` on macOS, `/proc/net/tcp` on Linux) is compared with what `lsof` showed. A listening socket without a visible owner, such as a server started with `sudo`, by another account or by a container runtime, is reported as a hidden listener. The result is then `unknown`, never `missing` or a pass.
 4. Every visible owner must resolve to the expected Git root. Branch names are display labels only.
 
 </details>
@@ -189,7 +189,6 @@ A match doesn’t tell you which route you hit, whether the build is fresh or wh
 - Roots are compared as paths. The same tree reached through a second mount point, such as a Linux bind mount, counts as a different tree.
 - A submodule is its own working tree. A server inside a submodule does not match the project that contains it, and the reverse. The same goes for a clone nested in another clone. If your project is not a repository but sits inside one, the surrounding repository is what gets compared.
 - Hidden listeners are found by counting sockets per loopback address, not the processes that hold them. A process you cannot inspect that holds the same listening socket as a visible process adds no socket and goes unnoticed, for example a service manager that keeps the socket it handed to your server. On Linux the count covers the network namespace RightTree runs in.
-- Recent macOS (seen on 27.2) hands `netstat` an empty socket table when the program that runs it has an ad-hoc code signature, as Node from Homebrew has, or was started by such a program. A hidden listener cannot be ruled out then, so every check exits 2 and says so. The Node from nodejs.org is not affected.
 - An IPv6-only socket can match even when your client requires IPv4.
 
 </details>
